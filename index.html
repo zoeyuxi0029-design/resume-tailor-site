@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resume Tailor</title>
+<style>
+  /* ── Tokens ─────────────────────────────────────────────── */
+  :root {
+    --navy:   #0f1b2d;
+    --navy2:  #162236;
+    --navy3:  #1e3352;
+    --slate:  #2e4a6b;
+    --teal:   #3eb8c0;
+    --teal2:  #5cd2d9;
+    --cream:  #f7f5f0;
+    --paper:  #ffffff;
+    --muted:  #8fa3bc;
+    --text:   #1a2c40;
+    --dim:    #4a6481;
+    --border: #d6dfe9;
+    --green:  #2eb87a;
+    --amber:  #e8a23a;
+    --red:    #e05252;
+    --mono:   'Courier New', Courier, monospace;
+    --ui:     'Segoe UI', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--ui);
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top Bar ─────────────────────────────────────────────── */
+  header {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--navy3);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo-mark {
+    width: 30px; height: 30px;
+    background: var(--teal);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: var(--navy); font-size: 14px; letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 16px; font-weight: 600; color: var(--cream);
+    letter-spacing: 0.3px;
+  }
+
+  header span.tagline {
+    font-size: 12px; color: var(--muted); margin-left: 4px;
+  }
+
+  .api-key-area {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .api-key-area label { font-size: 12px; color: var(--muted); }
+
+  .api-key-area input {
+    background: var(--navy3);
+    border: 1px solid var(--slate);
+    color: var(--cream);
+    font-size: 12px; font-family: var(--mono);
+    padding: 5px 10px; border-radius: 6px;
+    width: 240px; outline: none;
+    transition: border-color .2s;
+  }
+  .api-key-area input:focus { border-color: var(--teal); }
+
+  /* ── Step Nav ─────────────────────────────────────────────── */
+  .step-nav {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--navy3);
+    display: flex;
+    padding: 0 28px;
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .step-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 22px;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    white-space: nowrap;
+  }
+
+  .step-btn .num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--navy3);
+    color: var(--muted);
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s;
+  }
+
+  .step-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .step-btn.active .num { background: var(--teal); color: var(--navy); }
+  .step-btn.done { color: var(--cream); }
+  .step-btn.done .num { background: var(--green); color: #fff; }
+
+  /* ── Main Layout ─────────────────────────────────────────── */
+  .workspace {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    height: calc(100vh - 56px - 46px);
+  }
+
+  /* ── Panels ──────────────────────────────────────────────── */
+  .panel {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+  }
+  .panel.active { display: flex; }
+
+  .panel-inner {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+    display: flex;
+    gap: 28px;
+  }
+
+  /* ── Cards ───────────────────────────────────────────────── */
+  .card {
+    background: var(--paper);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.03);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    background: var(--cream);
+  }
+
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-header p  { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+  .card-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+
+  .card-body { padding: 20px; }
+
+  /* ── Upload Zone ──────────────────────────────────────────── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--teal);
+    background: #f0fbfc;
+  }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .upload-zone .uz-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-zone .uz-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .upload-zone .uz-sub { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+  .file-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #e8f7f8; border: 1px solid #a8e0e4;
+    border-radius: 20px; padding: 4px 10px 4px 6px;
+    font-size: 12px; color: var(--navy); margin-top: 10px;
+  }
+  .file-pill .fp-icon { font-size: 14px; }
+  .file-pill .fp-remove {
+    margin-left: 4px; cursor: pointer; color: var(--dim);
+    font-size: 14px; line-height: 1;
+    background: none; border: none; padding: 0;
+  }
+  .file-pill .fp-remove:hover { color: var(--red); }
+
+  /* ── Parse Button ─────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  .btn-primary { background: var(--teal); color: var(--navy); }
+  .btn-primary:not(:disabled):hover { background: var(--teal2); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+
+  .btn-ghost { background: var(--cream); color: var(--text); }
+  .btn-ghost:hover { background: var(--border); }
+
+  .btn-lg { padding: 12px 28px; font-size: 14px; border-radius: 10px; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+
+  /* ── Loader ───────────────────────────────────────────────── */
+  .loading-bar {
+    height: 3px;
+    background: var(--navy3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .loading-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal2), var(--teal));
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 2px;
+    width: 60%;
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .loading-text { font-size: 12px; color: var(--dim); margin-top: 4px; }
+
+  /* ── Corpus Modules ───────────────────────────────────────── */
+  .modules-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+  .module-chip {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+    position: relative;
+    cursor: default;
+  }
+
+  .module-chip .mod-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .5px;
+    background: var(--navy3); color: var(--teal);
+    border-radius: 4px; padding: 1px 6px;
+    margin-bottom: 5px; font-family: var(--mono);
+  }
+
+  .module-chip .mod-text { display: block; }
+
+  /* ── Keyword Chips (draggable) ────────────────────────────── */
+  .kw-grid {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 4px;
+  }
+
+  .kw-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    cursor: grab;
+    user-select: none;
+    border: 1.5px solid transparent;
+    transition: transform .15s, box-shadow .15s, opacity .2s;
+  }
+  .kw-chip:active { cursor: grabbing; transform: scale(1.04); }
+
+  .kw-chip.cat-skill    { background: #e6f4ff; border-color: #9ac8f5; color: #1a5fa8; }
+  .kw-chip.cat-role     { background: #fff3e0; border-color: #f9bc6e; color: #954d00; }
+  .kw-chip.cat-tool     { background: #f0ecff; border-color: #b8a9f7; color: #3f1da8; }
+  .kw-chip.cat-trait    { background: #e6fff3; border-color: #7ee0b0; color: #0a6640; }
+  .kw-chip.cat-phrase   { background: #fdf0f0; border-color: #f4aaaa; color: #8b1a1a; }
+  .kw-chip.cat-other    { background: #f3f3f3; border-color: #c8c8c8; color: #444; }
+
+  .kw-chip.dragging { opacity: .5; transform: scale(1.06); box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+  .kw-chip.used { opacity: .35; }
+
+  /* ── Drop Zone for keywords ───────────────────────────────── */
+  .kw-drop-zone {
+    min-height: 80px;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    align-content: flex-start;
+    transition: border-color .2s, background .2s;
+    margin-top: 8px;
+  }
+  .kw-drop-zone.drag-over {
+    border-color: var(--teal); background: #f0fbfc;
+  }
+  .kw-drop-zone .dz-hint {
+    font-size: 12px; color: var(--muted); width: 100%; text-align: center;
+    margin-top: 8px; pointer-events: none;
+  }
+
+  /* ── Step 3 Focus ─────────────────────────────────────────── */
+  .focus-area {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .focus-row label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--text); margin-bottom: 6px;
+  }
+
+  .focus-row textarea, .focus-row input[type=text], .focus-row select {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px; font-family: var(--ui);
+    color: var(--text);
+    background: var(--paper);
+    outline: none; resize: vertical;
+    transition: border-color .2s;
+  }
+  .focus-row textarea:focus,
+  .focus-row input[type=text]:focus,
+  .focus-row select:focus { border-color: var(--teal); }
+
+  .tone-pills {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+
+  .tone-pill {
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--paper); color: var(--dim);
+    cursor: pointer; transition: all .15s;
+  }
+  .tone-pill.selected {
+    background: var(--navy); color: var(--teal);
+    border-color: var(--navy);
+  }
+
+  /* ── Step 4 Output ────────────────────────────────────────── */
+  #output-panel .panel-inner { gap: 24px; }
+
+  .output-col-left  { flex: 1; min-width: 0; }
+  .output-col-right { width: 360px; flex-shrink: 0; }
+
+  .resume-output {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #1a1a1a;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .resume-output h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .resume-output h2 { font-size: 14px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; border-bottom: 1px solid #ccc; margin: 16px 0 8px; padding-bottom: 4px; }
+  .resume-output h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .resume-output p  { margin-bottom: 6px; }
+  .resume-output ul { margin-left: 20px; margin-bottom: 8px; }
+  .resume-output li { margin-bottom: 3px; }
+
+  /* streaming cursor */
+  .cursor-blink::after {
+    content: '▌';
+    animation: blink .7s step-end infinite;
+    color: var(--teal);
+    font-size: 13px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── Sidebar annotations ─────────────────────────────────── */
+  .annotation-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .annotation {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px; line-height: 1.5;
+    border-left: 3px solid;
+  }
+  .annotation.mod   { background: #f0fbfc; border-color: var(--teal); color: #0a3d4a; }
+  .annotation.kw    { background: #fff8ed; border-color: var(--amber); color: #5a3800; }
+  .annotation.focus { background: #eef5ff; border-color: #5b9bef; color: #0a2a5e; }
+
+  .annotation strong { display: block; font-weight: 700; margin-bottom: 3px; text-transform: uppercase;
+    font-size: 10px; letter-spacing: .4px; opacity: .7; }
+
+  /* ── Util ─────────────────────────────────────────────────── */
+  .flex-row   { display: flex; align-items: center; gap: 10px; }
+  .flex-col   { display: flex; flex-direction: column; }
+  .mt-8       { margin-top: 8px; }
+  .mt-12      { margin-top: 12px; }
+  .mt-16      { margin-top: 16px; }
+  .w-full     { width: 100%; }
+  .hidden     { display: none !important; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 10px;
+  }
+  .status-badge.ok  { background: #d4f7e8; color: #0a6640; }
+  .status-badge.err { background: #fde8e8; color: #8b1a1a; }
+  .status-badge.pending { background: var(--navy3); color: var(--muted); }
+
+  .empty-state {
+    text-align: center; padding: 32px 20px;
+    color: var(--muted); font-size: 13px;
+  }
+  .empty-state .es-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* ── Section dividers inside panel-inner ─────────────────── */
+  .col-left  { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .col-right { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px; }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--muted); margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+
+  /* ── Bottom action bar ────────────────────────────────────── */
+  .action-bar {
+    background: var(--navy2);
+    border-top: 1px solid var(--navy3);
+    padding: 12px 40px;
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .action-bar .spacer { flex: 1; }
+
+  .progress-steps {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+  }
+  .progress-steps span { color: var(--teal); font-weight: 600; }
+
+  /* ── Copy button ─────────────────────────────────────────── */
+  .copy-btn { position: relative; }
+
+  /* ── Scrollbar ───────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--slate); }
+
+  /* ── Responsive ──────────────────────────────────────────── */
+  @media (max-width: 860px) {
+    .panel-inner { flex-direction: column; padding: 20px; }
+    .col-right, .output-col-right { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Top Bar ──────────────────────────────────────────────── -->
+<header>
+  <div class="logo-mark">RT</div>
+  <h1>Resume Tailor<span class="tagline">— AI-powered targeting</span></h1>
+  <div class="api-key-area">
+    <label for="apiKey">Gemini API Key</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-..." />
+    <span id="key-status" class="status-badge pending">●&nbsp;unset</span>
+  </div>
+</header>
+
+<!-- ── Step Nav ─────────────────────────────────────────────── -->
+<nav class="step-nav">
+  <button class="step-btn active" data-step="1" onclick="goStep(1)">
+    <span class="num">1</span> Resume Upload
+  </button>
+  <button class="step-btn" data-step="2" onclick="goStep(2)">
+    <span class="num">2</span> Job Requirements
+  </button>
+  <button class="step-btn" data-step="3" onclick="goStep(3)">
+    <span class="num">3</span> Focus Points
+  </button>
+  <button class="step-btn" data-step="4" onclick="goStep(4)">
+    <span class="num">4</span> Generate
+  </button>
+</nav>
+
+<!-- ── Workspace ────────────────────────────────────────────── -->
+<main class="workspace">
+
+  <!-- ══ STEP 1: Resume Upload ════════════════════════════════ -->
+  <section class="panel active" id="panel-1">
+    <div class="panel-inner">
+      <div class="col-left">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#e6f4ff">📄</div>
+            <div>
+              <h2>Upload Your Resume</h2>
+              <p>PDF, Word (.docx), plain text, or image (JPG/PNG)</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="upload-zone" id="resume-drop" ondragover="handleDrag(event,'resume-drop')" ondragleave="handleDragLeave(event,'resume-drop')" ondrop="handleDrop(event,'resume')">
+              <input type="file" id="resume-file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFile('resume', this.files[0])" />
+              <div class="uz-icon">📂</div>
+              <div class="uz-title">Drop your resume here or click to browse</div>
+              <div class="uz-sub">Supports PDF, DOCX, TXT, JPG, PNG · Max 10MB</div>
+            </div>
+            <div id="resume-file-pill"></div>
+
+            <div class="mt-16">
+              <p style="font-size:12px;color:var(--dim);margin-bottom:8px;">Or paste resume text directly:</p>
+              <textarea id="resume-text-input" rows="8" placeholder="Paste your resume content here..." style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;font-family:var(--mono);color:var(--text);background:var(--cream);outline:none;resize:vertical;transition:border-color .2s;" oninput="onResumeTextInput()" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+            </div>
+
+            <div class="mt-12 flex-row">
+              <button class="btn btn-primary" id="parse-resume-btn" onclick="parseResume()" disabled>
+                ⚡ Parse Resume
+              </button>
+              <div id="resume-parse-loading" class="hidden" style="flex:1">
+                <div class="loading-bar"><div class="fill"></div></div>
+                <div class="loading-text">Extracting corpus modules…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <div class="card-icon" style="background:#e6fff3">🧩</div>
+            <div>
+              <h2>Corpus Modules</h2>
+              <p>Reusable experience snippets extracted by AI</p>
+            </div>
+            <span id="module-count" class="status-badge pending" style="margin-left:auto">0 modules</span>
+          </div>
+          <div class="card-body">
+            <div id="modules-output">
+              <div class="empty-state">
+                <div class="es-icon">🔍</div>
+                Parse your resume to extract reusable modules
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="progress-steps">Step <span>1</span> of 4</div>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-lg" id="next-1" onclick="goStep(2)" disabled>
+        Continue to Job Requirements →
+      </button>
+    </div>
+  </section>
+
+  <!-- ══ STEP 2: Job Requirements ═════════════════════════════ -->
+  <section class="panel" id="panel-2">
+    <div class="panel-inner">
+      <div class="col-left">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#fff3e0">📋</div>
+            <div>
+              <h2>Upload Job Requirements</h2>
+              <p>Job description, posting, or requirements doc</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="upload-zone" id="job-drop" ondragover="handleDrag(event,'job-drop')" ondragleave="handleDragLeave(event,'job-drop')" ondrop="handleDrop(event,'job')">
+              <input type="file" id="job-file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFile('job', this.files[0])" />
+              <div class="uz-icon">📋</div>
+              <div class="uz-title">Drop the job posting here or click to browse</div>
+              <div class="uz-sub">Supports PDF, DOCX, TXT, JPG, PNG · Max 10MB</div>
+            </div>
+            <div id="job-file-pill"></div>
+
+            <div class="mt-16">
+              <p style="font-size:12px;color:var(--dim);margin-bottom:8px;">Or paste job description directly:</p>
+              <textarea id="job-text-input" rows="8" placeholder="Paste the job description here..." style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;font-family:var(--mono);color:var(--text);background:var(--cream);outline:none;resize:vertical;transition:border-color .2s;" oninput="onJobTextInput()" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+            </div>
+
+            <div class="mt-12 flex-row">
+              <button class="btn btn-primary" id="parse-job-btn" onclick="parseJob()" disabled>
+                ⚡ Extract Keywords
+              </button>
+              <div id="job-parse-loading" class="hidden" style="flex:1">
+                <div class="loading-bar"><div class="fill"></div></div>
+                <div class="loading-text">Extracting keywords & phrases…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyword drop zone -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#f0ecff">🎯</div>
+            <div>
+              <h2>Selected Keywords</h2>
+              <p>Drag chips below into this zone to prioritize them</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kw-drop-zone" id="kw-drop-zone"
+              ondragover="event.preventDefault(); this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="dropKeyword(event)">
+              <span class="dz-hint" id="dz-hint">Drag keyword chips here to prioritize them for the tailored resume</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <div class="card" style="flex:1">
+          <div class="card-header">
+            <div class="card-icon" style="background:#fdf0f0">🏷️</div>
+            <div>
+              <h2>Extracted Keywords</h2>
+              <p>Drag chips to prioritize, or use all</p>
+            </div>
+            <span id="kw-count" class="status-badge pending" style="margin-left:auto">0 keywords</span>
+          </div>
+          <div class="card-body">
+            <div id="kw-output">
+              <div class="empty-state">
+                <div class="es-icon">🏷️</div>
+                Extract keywords from the job description
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-lg" id="next-2" onclick="goStep(3)" disabled>
+        Continue to Focus Points →
+      </button>
+    </div>
+  </section>
+
+  <!-- ══ STEP 3: Focus Points ══════════════════════════════════ -->
+  <section class="panel" id="panel-3">
+    <div class="panel-inner">
+      <div class="col-left">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#eef5ff">🎨</div>
+            <div>
+              <h2>Tailor the Output</h2>
+              <p>Tell the AI what to emphasize and how to write</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="focus-area">
+
+              <div class="focus-row">
+                <label>What should this resume emphasize? *</label>
+                <textarea id="focus-emphasize" rows="4" placeholder="e.g. My 3 years of Python experience and data pipeline work. Downplay my gaps in management. Highlight my fast learning ability and open source contributions..."></textarea>
+              </div>
+
+              <div class="focus-row">
+                <label>Target role / title (optional)</label>
+                <input type="text" id="focus-role" placeholder="e.g. Senior Data Engineer, ML Platform" />
+              </div>
+
+              <div class="focus-row">
+                <label>Years of experience to highlight</label>
+                <input type="text" id="focus-years" placeholder="e.g. 4 years total, 2 in this domain" />
+              </div>
+
+              <div class="focus-row">
+                <label>Tone / Writing Style</label>
+                <div class="tone-pills">
+                  <button class="tone-pill selected" data-tone="professional">Professional</button>
+                  <button class="tone-pill" data-tone="confident">Confident</button>
+                  <button class="tone-pill" data-tone="concise">Concise</button>
+                  <button class="tone-pill" data-tone="narrative">Narrative</button>
+                  <button class="tone-pill" data-tone="technical">Technical</button>
+                  <button class="tone-pill" data-tone="academic">Academic</button>
+                </div>
+              </div>
+
+              <div class="focus-row">
+                <label>Anything to avoid or omit?</label>
+                <textarea id="focus-avoid" rows="3" placeholder="e.g. Don't mention my time at CompanyX, avoid buzzwords like 'synergy', don't include references section..."></textarea>
+              </div>
+
+              <div class="focus-row">
+                <label>Resume format preference</label>
+                <select id="focus-format">
+                  <option value="chronological">Chronological (most recent first)</option>
+                  <option value="functional">Functional (skills-first)</option>
+                  <option value="hybrid">Hybrid (skills + chronological)</option>
+                  <option value="targeted">Targeted (role-specific single page)</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#e6fff3">📊</div>
+            <div>
+              <h2>Input Summary</h2>
+              <p>What the AI has to work with</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="summary-panel" style="display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <div class="section-label">Resume Modules</div>
+                <div id="summary-modules" style="font-size:13px;color:var(--dim)">—</div>
+              </div>
+              <div>
+                <div class="section-label">Keywords Prioritized</div>
+                <div id="summary-keywords" style="font-size:13px;color:var(--dim)">—</div>
+              </div>
+              <div>
+                <div class="section-label">Total Keywords</div>
+                <div id="summary-kw-total" style="font-size:13px;color:var(--dim)">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#fff8ed">💡</div>
+            <div><h2>Tips</h2></div>
+          </div>
+          <div class="card-body">
+            <ul style="font-size:12px;color:var(--dim);line-height:1.7;padding-left:16px;">
+              <li>Be specific about what to emphasize — vague = generic output</li>
+              <li>Dragged keywords from step 2 get extra weight</li>
+              <li>The AI will match your modules to the job requirements automatically</li>
+              <li>You can regenerate as many times as you want</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-lg" id="generate-btn" onclick="generateResume()">
+        ✨ Generate Tailored Resume
+      </button>
+    </div>
+  </section>
+
+  <!-- ══ STEP 4: Generated Resume ══════════════════════════════ -->
+  <section class="panel" id="output-panel" id="panel-4">
+    <div class="panel-inner">
+      <div class="output-col-left">
+        <div class="card" style="height:100%">
+          <div class="card-header">
+            <div class="card-icon" style="background:#e6fff3">📝</div>
+            <div>
+              <h2>Tailored Resume</h2>
+              <p id="output-subtitle">AI-generated, targeted to the job</p>
+            </div>
+            <div class="flex-row" style="margin-left:auto;gap:8px;">
+              <button class="btn btn-outline btn-sm" id="regen-btn" onclick="generateResume()" disabled>↺ Regenerate</button>
+              <button class="btn btn-primary btn-sm copy-btn" id="copy-btn" onclick="copyOutput()" disabled>⎘ Copy</button>
+            </div>
+          </div>
+          <div class="card-body" style="height:calc(100% - 60px);overflow-y:auto;">
+            <div id="resume-output-text" class="resume-output">
+              <div class="empty-state">
+                <div class="es-icon">✨</div>
+                Your tailored resume will appear here.<br>Go back to step 3 and click Generate.
+              </div>
+            </div>
+            <div id="generate-loading" class="hidden" style="padding:20px 0;">
+              <div class="loading-bar"><div class="fill"></div></div>
+              <div class="loading-text">Synthesizing your tailored resume…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="output-col-right">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#e6f4ff">🔎</div>
+            <div>
+              <h2>What Was Used</h2>
+              <p>Modules &amp; keywords applied</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="used-annotations" class="annotation-list">
+              <div class="empty-state" style="padding:16px 0">
+                <div class="es-icon" style="font-size:20px">📎</div>
+                Annotations appear after generation
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#fdf0f0">📈</div>
+            <div>
+              <h2>Match Score</h2>
+              <p>Estimated keyword coverage</p>
+            </div>
+          </div>
+          <div class="card-body" style="text-align:center;padding:24px 20px;">
+            <div id="match-score" style="font-size:48px;font-weight:800;color:var(--teal);line-height:1;">—</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">keyword match</div>
+            <div id="match-bar-wrap" style="margin-top:14px;background:var(--border);border-radius:4px;height:6px;overflow:hidden;">
+              <div id="match-bar" style="height:100%;background:var(--teal);width:0;border-radius:4px;transition:width 1s ease;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="goStep(3)">← Back to Focus</button>
+      <div class="spacer"></div>
+      <button class="btn btn-outline" onclick="startOver()">⟳ Start Over</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════ */
+const state = {
+  resumeFile: null,
+  resumeText: '',
+  resumeBase64: null,
+  resumeMediaType: null,
+  corpusModules: [],
+  jobFile: null,
+  jobText: '',
+  jobBase64: null,
+  jobMediaType: null,
+  allKeywords: [],
+  priorityKeywords: [],
+  tone: 'professional',
+  generatedText: '',
+};
+
+/* ════════════════════════════════════════════════════════════
+   API KEY
+════════════════════════════════════════════════════════════ */
+const apiKeyInput = document.getElementById('apiKey');
+const keyStatus   = document.getElementById('key-status');
+
+// Replace the API key input event listener logic
+apiKeyInput.addEventListener('input', () => {
+  const v = apiKeyInput.value.trim();
+  // Gemini keys usually start with 'AIza'
+  if (v.startsWith('AIza') && v.length > 30) {
+    keyStatus.className = 'status-badge ok';
+    keyStatus.textContent = '● ready';
+  } else if (v.length > 0) {
+    keyStatus.className = 'status-badge err';
+    keyStatus.textContent = '● invalid';
+  } else {
+    keyStatus.className = 'status-badge pending';
+    keyStatus.textContent = '● unset';
+  }
+});
+
+function getKey() {
+  const k = apiKeyInput.value.trim();
+  if (!k) { alert('Please enter your Gemini API key in the header.'); return null; }
+  return k;
+}
+
+/* ════════════════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════════════════ */
+let currentStep = 1;
+const stepDone = { 1: false, 2: false, 3: false, 4: false };
+
+function goStep(n) {
+  // Mark previous as done if valid
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-btn').forEach(b => {
+    const s = parseInt(b.dataset.step);
+    b.classList.remove('active');
+    if (s < n && stepDone[s]) b.classList.add('done');
+    else b.classList.remove('done');
+  });
+
+  const target = n === 4 ? document.getElementById('output-panel') : document.getElementById('panel-' + n);
+  if (target) target.classList.add('active');
+
+  document.querySelector(`.step-btn[data-step="${n}"]`)?.classList.add('active');
+  currentStep = n;
+
+  if (n === 3) updateSummary();
+  if (n === 4) {
+    stepDone[3] = true;
+    generateResume();
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   FILE HANDLING
+════════════════════════════════════════════════════════════ */
+function handleDrag(e, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.add('drag-over');
+}
+function handleDragLeave(e, zoneId) {
+  document.getElementById(zoneId).classList.remove('drag-over');
+}
+function handleDrop(e, type) {
+  e.preventDefault();
+  const zoneId = type === 'resume' ? 'resume-drop' : 'job-drop';
+  document.getElementById(zoneId).classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(type, file);
+}
+
+async function handleFile(type, file) {
+  if (!file) return;
+  const maxMB = 10;
+  if (file.size > maxMB * 1024 * 1024) {
+    alert(`File too large (max ${maxMB}MB).`); return;
+  }
+
+  const pillId = type + '-file-pill';
+  const pillEl = document.getElementById(pillId);
+  pillEl.innerHTML = `<span class="file-pill"><span class="fp-icon">📎</span>${file.name}<button class="fp-remove" onclick="removeFile('${type}')">✕</button></span>`;
+
+  // Read as base64
+  const { base64, mediaType, text } = await readFile(file);
+
+  if (type === 'resume') {
+    state.resumeFile = file;
+    state.resumeBase64 = base64;
+    state.resumeMediaType = mediaType;
+    if (text) { state.resumeText = text; document.getElementById('resume-text-input').value = text; }
+    document.getElementById('parse-resume-btn').disabled = false;
+  } else {
+    state.jobFile = file;
+    state.jobBase64 = base64;
+    state.jobMediaType = mediaType;
+    if (text) { state.jobText = text; document.getElementById('job-text-input').value = text; }
+    document.getElementById('parse-job-btn').disabled = false;
+  }
+}
+
+function removeFile(type) {
+  if (type === 'resume') {
+    state.resumeFile = null; state.resumeBase64 = null; state.resumeMediaType = null;
+    document.getElementById('resume-file-pill').innerHTML = '';
+    document.getElementById('resume-file').value = '';
+    document.getElementById('parse-resume-btn').disabled = !document.getElementById('resume-text-input').value.trim();
+  } else {
+    state.jobFile = null; state.jobBase64 = null; state.jobMediaType = null;
+    document.getElementById('job-file-pill').innerHTML = '';
+    document.getElementById('job-file').value = '';
+    document.getElementById('parse-job-btn').disabled = !document.getElementById('job-text-input').value.trim();
+  }
+}
+
+function readFile(file) {
+  return new Promise((resolve) => {
+    const isPDF = file.type === 'application/pdf';
+    const isImage = file.type.startsWith('image/');
+    const isText = file.type.includes('text') || file.name.endsWith('.txt');
+
+    if (isText) {
+      const fr = new FileReader();
+      fr.onload = e => resolve({ base64: null, mediaType: null, text: e.target.result });
+      fr.readAsText(file);
+    } else {
+      const fr = new FileReader();
+      fr.onload = e => {
+        const b64 = e.target.result.split(',')[1];
+        const mt = isPDF ? 'application/pdf' : isImage ? file.type : 'application/octet-stream';
+        resolve({ base64: b64, mediaType: mt, text: null });
+      };
+      fr.readAsDataURL(file);
+    }
+  });
+}
+
+function onResumeTextInput() {
+  const v = document.getElementById('resume-text-input').value.trim();
+  state.resumeText = v;
+  document.getElementById('parse-resume-btn').disabled = !v && !state.resumeBase64;
+}
+
+function onJobTextInput() {
+  const v = document.getElementById('job-text-input').value.trim();
+  state.jobText = v;
+  document.getElementById('parse-job-btn').disabled = !v && !state.jobBase64;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PARSE RESUME → CORPUS MODULES
+════════════════════════════════════════════════════════════ */
+async function parseResume() {
+  const key = getKey(); if (!key) return;
+
+  const loading = document.getElementById('resume-parse-loading');
+  const btn = document.getElementById('parse-resume-btn');
+  loading.classList.remove('hidden');
+  btn.disabled = true;
+
+  const textInput = document.getElementById('resume-text-input').value.trim();
+
+  try {
+    const content = buildContent(state.resumeBase64, state.resumeMediaType, textInput,
+      'This is a resume document. Please analyze it.');
+
+    const resp = await callGemini(key, content + "\n\nInstruction: " +
+      `You are a resume parsing expert. Break the resume into reusable "corpus modules" — atomic snippets of experience, skills, achievements, or background that can be recombined when targeting different jobs.
+
+Return ONLY a JSON array (no markdown, no extra text). Each object has:
+- "tag": one of SKILL, EXPERIENCE, ACHIEVEMENT, EDUCATION, PROJECT, TOOL, TRAIT, CERT, OTHER
+- "text": the snippet (1-3 sentences max)
+
+Extract as many useful modules as possible (10-30 is ideal).`);
+
+    const raw = resp.replace(/```json|```/g, '').trim();
+    const modules = JSON.parse(raw);
+    state.corpusModules = modules;
+
+    renderModules(modules);
+    document.getElementById('module-count').textContent = modules.length + ' modules';
+    document.getElementById('module-count').className = 'status-badge ok';
+    document.getElementById('next-1').disabled = false;
+    stepDone[1] = true;
+  } catch (err) {
+    alert('Error parsing resume: ' + err.message);
+    console.error(err);
+  } finally {
+    loading.classList.add('hidden');
+    btn.disabled = false;
+  }
+}
+
+function renderModules(modules) {
+  const out = document.getElementById('modules-output');
+  if (!modules.length) { out.innerHTML = '<div class="empty-state">No modules extracted.</div>'; return; }
+
+  const tagColors = {
+    SKILL: '#3eb8c0', EXPERIENCE: '#5b9bef', ACHIEVEMENT: '#2eb87a',
+    EDUCATION: '#e8a23a', PROJECT: '#b87ae8', TOOL: '#5b9bef',
+    TRAIT: '#2eb87a', CERT: '#e8a23a', OTHER: '#888'
+  };
+
+  out.innerHTML = '<div class="modules-list">' +
+    modules.map(m => `
+      <div class="module-chip">
+        <span class="mod-tag" style="background:${tagColors[m.tag]||'#888'}20;color:${tagColors[m.tag]||'#888'}">${m.tag}</span>
+        <span class="mod-text">${escHtml(m.text)}</span>
+      </div>`).join('') +
+    '</div>';
+}
+
+/* ════════════════════════════════════════════════════════════
+   PARSE JOB → KEYWORDS
+════════════════════════════════════════════════════════════ */
+async function parseJob() {
+  const key = getKey(); if (!key) return;
+
+  const loading = document.getElementById('job-parse-loading');
+  const btn = document.getElementById('parse-job-btn');
+  loading.classList.remove('hidden');
+  btn.disabled = true;
+
+  const textInput = document.getElementById('job-text-input').value.trim();
+
+  try {
+    const content = buildContent(state.jobBase64, state.jobMediaType, textInput,
+      'This is a job description / requirements document. Please analyze it.');
+
+    const resp = await callGemini(key, content + "\n\nInstruction: " +
+     `You are a job description analyst. Extract all important keywords, phrases, skills, and requirements from this job posting.
+
+Return ONLY a JSON array (no markdown, no extra text). Each object:
+- "text": the keyword or short phrase
+- "category": one of "skill", "role", "tool", "trait", "phrase", "other"
+
+Include hard skills, soft skills, tools, certifications, action phrases, and role-specific terminology. Aim for 15-40 items.`);
+
+    const raw = resp.replace(/```json|```/g, '').trim();
+    const kws = JSON.parse(raw);
+    state.allKeywords = kws;
+
+    renderKeywords(kws);
+    document.getElementById('kw-count').textContent = kws.length + ' keywords';
+    document.getElementById('kw-count').className = 'status-badge ok';
+    document.getElementById('next-2').disabled = false;
+    stepDone[2] = true;
+  } catch (err) {
+    alert('Error parsing job description: ' + err.message);
+    console.error(err);
+  } finally {
+    loading.classList.add('hidden');
+    btn.disabled = false;
+  }
+}
+
+function renderKeywords(kws) {
+  const out = document.getElementById('kw-output');
+  if (!kws.length) { out.innerHTML = '<div class="empty-state">No keywords extracted.</div>'; return; }
+
+  out.innerHTML = '<div class="kw-grid">' +
+    kws.map((k, i) => `
+      <div class="kw-chip cat-${k.category}" draggable="true"
+        data-index="${i}"
+        ondragstart="dragKw(event, ${i})"
+        ondragend="this.classList.remove('dragging')"
+        id="kw-${i}">
+        ${escHtml(k.text)}
+      </div>`).join('') +
+    '</div>';
+}
+
+/* ── Drag & Drop keywords ─────────────────────────── */
+let dragIdx = null;
+
+function dragKw(e, idx) {
+  dragIdx = idx;
+  setTimeout(() => document.getElementById('kw-' + idx)?.classList.add('dragging'), 0);
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function dropKeyword(e) {
+  e.preventDefault();
+  const zone = document.getElementById('kw-drop-zone');
+  zone.classList.remove('drag-over');
+  if (dragIdx === null) return;
+
+  const kw = state.allKeywords[dragIdx];
+  if (!kw) return;
+
+  // Check not already added
+  if (state.priorityKeywords.find(p => p.text === kw.text)) return;
+  state.priorityKeywords.push(kw);
+
+  // Mark original as used
+  const chip = document.getElementById('kw-' + dragIdx);
+  if (chip) chip.classList.add('used');
+
+  // Add to drop zone
+  const hint = document.getElementById('dz-hint');
+  if (hint) hint.style.display = 'none';
+
+  const el = document.createElement('div');
+  el.className = `kw-chip cat-${kw.category}`;
+  el.innerHTML = `${escHtml(kw.text)} <button onclick="removePriKw(this,'${escHtml(kw.text)}')" style="background:none;border:none;cursor:pointer;font-size:12px;margin-left:2px;opacity:.6">✕</button>`;
+  zone.appendChild(el);
+
+  dragIdx = null;
+}
+
+function removePriKw(btn, text) {
+  const el = btn.parentElement;
+  state.priorityKeywords = state.priorityKeywords.filter(k => k.text !== text);
+  el.remove();
+
+  // Un-use the original
+  state.allKeywords.forEach((k, i) => {
+    if (k.text === text) {
+      const chip = document.getElementById('kw-' + i);
+      if (chip) chip.classList.remove('used');
+    }
+  });
+
+  if (!state.priorityKeywords.length) {
+    document.getElementById('dz-hint').style.display = '';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   STEP 3 TONE PILLS
+════════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tone-pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.tone-pill').forEach(x => x.classList.remove('selected'));
+    p.classList.add('selected');
+    state.tone = p.dataset.tone;
+  });
+});
+
+function updateSummary() {
+  document.getElementById('summary-modules').textContent =
+    state.corpusModules.length ? state.corpusModules.length + ' modules extracted' : 'None — go back to step 1';
+  document.getElementById('summary-keywords').textContent =
+    state.priorityKeywords.length ? state.priorityKeywords.map(k => k.text).join(', ') : 'None prioritized (all will be used)';
+  document.getElementById('summary-kw-total').textContent =
+    state.allKeywords.length ? state.allKeywords.length + ' total keywords' : 'None — go back to step 2';
+}
+
+/* ════════════════════════════════════════════════════════════
+   STEP 4: GENERATE
+════════════════════════════════════════════════════════════ */
+async function generateResume() {
+  const key = getKey(); if (!key) return;
+
+  const outputEl = document.getElementById('resume-output-text');
+  const loadingEl = document.getElementById('generate-loading');
+  const regenBtn  = document.getElementById('regen-btn');
+  const copyBtn   = document.getElementById('copy-btn');
+
+  outputEl.innerHTML = '';
+  loadingEl.classList.remove('hidden');
+  regenBtn.disabled = true;
+  copyBtn.disabled = true;
+
+  // Build prompt
+  const modulesText = state.corpusModules.length ? state.corpusModules.map(m => `[${m.tag}] ${m.text}`).join('\n') : document.getElementById('resume-text-input').value.substring(0, 2000) || '(no text provided)';
+
+  const allKws = state.allKeywords.map(k => k.text).join(', ') || '(none)';
+  const priKws = state.priorityKeywords.map(k => k.text).join(', ') || '(use all equally)';
+  const emphasize = document.getElementById('focus-emphasize').value || '';
+  const role      = document.getElementById('focus-role').value || '';
+  const years     = document.getElementById('focus-years').value || '';
+  const avoid     = document.getElementById('focus-avoid').value || '';
+  const format    = document.getElementById('focus-format').value || 'chronological';
+  const tone      = state.tone;
+  const jobText   = document.getElementById('job-text-input').value || '(provided as file)';
+
+  const systemPrompt = `You are an expert resume writer. You craft targeted, ATS-optimized resumes that feel authentic to the candidate while precisely matching the job requirements. Write in a ${tone} tone. Format the resume in clean plain text with clear section headers using ALL-CAPS lines (like "EXPERIENCE", "SKILLS") followed by a dash line. Use bullet points starting with • for achievements. Make it look like a real professional resume.`;
+
+  const userPrompt = `Write a tailored resume using the information below.
+
+## CANDIDATE CORPUS MODULES (their real experience):
+${modulesText}
+
+## JOB DESCRIPTION KEYWORDS (all):
+${allKws}
+
+## PRIORITY KEYWORDS (emphasize these most):
+${priKws}
+
+## CANDIDATE INSTRUCTIONS:
+- Emphasize: ${emphasize || 'general strengths'}
+- Target role: ${role || 'as appropriate from job description'}
+- Years of experience: ${years || 'as appropriate'}
+- Avoid/omit: ${avoid || 'nothing specified'}
+- Resume format: ${format}
+- Tone: ${tone}
+
+## JOB DESCRIPTION (for context):
+${jobText.substring(0, 2000)}
+
+Write the complete tailored resume now. Make it ATS-friendly. Naturally weave in the priority keywords. Only include information grounded in the candidate's actual corpus modules — do not fabricate experience. After the resume, on a NEW LINE write exactly:
+---ANNOTATIONS---
+Then list 5-8 bullet points explaining which modules were used and which keywords were incorporated.`;
+
+try {
+    const fullText = await callGemini(key, userPrompt);
+    loadingEl.classList.add('hidden');
+    state.generatedText = fullText;
+    
+    outputEl.innerHTML = formatResume(fullText.split('---ANNOTATIONS---')[0]);
+    processAnnotations(fullText);
+    computeMatchScore(fullText);
+    
+    regenBtn.disabled = false;
+    copyBtn.disabled = false;
+    stepDone[4] = true;
+  } catch (err) {
+    loadingEl.classList.add('hidden');
+    outputEl.innerHTML = `<div style="color:var(--red);">❌ Error: ${err.message}</div>`;
+    regenBtn.disabled = false;
+  }
+}
+
+function renderStreamedResume(text, el) {
+  // Split off annotations if present
+  const [resumePart] = text.split('---ANNOTATIONS---');
+  el.innerHTML = formatResume(resumePart);
+}
+
+function formatResume(text) {
+  // Basic plain-text resume formatting to HTML
+  const lines = text.split('\n');
+  let html = '';
+  for (const line of lines) {
+    const l = line.trim();
+    if (!l) { html += '<br>'; continue; }
+    // All-caps header (section title)
+    if (/^[A-Z][A-Z\s&\/]+$/.test(l) && l.length > 2 && l.length < 40) {
+      html += `<h2>${escHtml(l)}</h2>`;
+    } else if (/^[-─]{3,}$/.test(l)) {
+      // skip dash lines (already styled in h2)
+    } else if (l.startsWith('•') || l.startsWith('-') || l.startsWith('*')) {
+      html += `<p style="padding-left:16px;">${escHtml(l)}</p>`;
+    } else {
+      html += `<p>${escHtml(l)}</p>`;
+    }
+  }
+  return html;
+}
+
+function processAnnotations(fullText) {
+  const parts = fullText.split('---ANNOTATIONS---');
+  const annotText = parts[1] || '';
+  const container = document.getElementById('used-annotations');
+
+  if (!annotText.trim()) {
+    container.innerHTML = '<div class="empty-state" style="padding:12px 0;font-size:12px;">No annotations returned.</div>';
+    return;
+  }
+
+  const bullets = annotText.trim().split('\n').filter(l => l.trim().startsWith('•') || l.trim().startsWith('-') || l.trim().match(/^\d+\./));
+
+  if (!bullets.length) {
+    container.innerHTML = `<div class="annotation mod" style="font-size:12px;">${escHtml(annotText.trim().substring(0, 400))}</div>`;
+    return;
+  }
+
+  container.innerHTML = bullets.map(b => {
+    const text = b.replace(/^[•\-\d\.]\s*/, '').trim();
+    const isKw = /keyword|incorporated|matched|priorit/i.test(text);
+    const isFocus = /focus|tone|style|format|emph/i.test(text);
+    const cls = isKw ? 'kw' : isFocus ? 'focus' : 'mod';
+    const label = cls === 'kw' ? 'Keywords' : cls === 'focus' ? 'Focus' : 'Module';
+    return `<div class="annotation ${cls}"><strong>${label}</strong>${escHtml(text)}</div>`;
+  }).join('');
+}
+
+function computeMatchScore(resumeText) {
+  if (!state.allKeywords.length) return;
+  const lower = resumeText.toLowerCase();
+  const matched = state.allKeywords.filter(k => lower.includes(k.text.toLowerCase()));
+  const pct = Math.round((matched.length / state.allKeywords.length) * 100);
+
+  document.getElementById('match-score').textContent = pct + '%';
+  setTimeout(() => {
+    document.getElementById('match-bar').style.width = pct + '%';
+    document.getElementById('match-bar').style.background =
+      pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--red)';
+  }, 100);
+}
+
+/* ════════════════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════════════════ */
+async function callGemini(key, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+  
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }]
+    }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error?.message || 'Gemini API error');
+  }
+
+  const data = await response.json();
+  return data.candidates[0].content.parts[0].text;
+}
+
+function buildContent(base64, mediaType, text, fallbackMsg) {
+  if (base64 && mediaType) {
+    const isPDF = mediaType === 'application/pdf';
+    const isImage = mediaType.startsWith('image/');
+    if (isPDF) {
+      return [
+        { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64 } },
+        { type: 'text', text: fallbackMsg }
+      ];
+    }
+    if (isImage) {
+      return [
+        { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+        { type: 'text', text: fallbackMsg + ' Extract all text from this image.' }
+      ];
+    }
+  }
+  // Text or DOCX fallback — send as text
+  return text || '(no content provided)';
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function copyOutput() {
+  const text = state.generatedText.split('---ANNOTATIONS---')[0].trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = '⎘ Copy', 2000);
+  });
+}
+
+function startOver() {
+  if (!confirm('Start over? This will clear all data.')) return;
+  location.reload();
+}
+</script>
+</body>
+</html>
